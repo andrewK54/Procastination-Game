@@ -5,7 +5,7 @@ from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
 from app.config import settings
-from app.controllers import api_router
+from app.routers import api_router
 from app.database import get_db
 
 app = FastAPI(title="Procrastination Game API")
