@@ -5,7 +5,8 @@ the other entities, services and routers are yours to write.
 
 ## Run it
 
-You need Python 3.10+ and Docker (or your own PostgreSQL).
+You need Python 3.10+ and Docker. No Docker? See
+[Run it without Docker](#run-it-without-docker).
 Run everything from the `backend` folder.
 
 ```bash
@@ -22,9 +23,68 @@ uvicorn app.main:app --reload
 - http://localhost:8000/health checks the server
 - http://localhost:8000/health/db checks the database connection
 
-Not using Docker? Create an empty database and set `DATABASE_URL` in `.env`.
+## Run it without Docker
 
-Run the tests with `pytest`.
+Docker only runs the database, so you can use a PostgreSQL installed on your
+computer instead. These steps are for a Mac with [Homebrew](https://brew.sh).
+
+**1. Install Python and PostgreSQL.** Skip `postgresql@17` if you already have
+PostgreSQL.
+
+```bash
+brew install python@3.13 postgresql@17
+```
+
+**2. Start PostgreSQL and create an empty database.** If you have a different
+version, change the `17`.
+
+```bash
+brew services start postgresql@17
+$(brew --prefix postgresql@17)/bin/createdb game
+```
+
+**3. Install the project.** Run this from the `backend` folder.
+
+```bash
+$(brew --prefix python@3.13)/bin/python3.13 -m venv .venv
+source .venv/bin/activate
+python --version                 # must be 3.10 or newer
+pip install -r requirements.txt
+cp .env.example .env
+```
+
+**4. Set the database URL.** In `.env`, replace the `DATABASE_URL` line with this
+one, using your Mac username (run `whoami` to see it):
+
+```
+DATABASE_URL=postgresql+psycopg://YOUR_USERNAME@localhost:5432/game
+```
+
+**5. Create the tables and start the server.**
+
+```bash
+alembic upgrade head
+uvicorn app.main:app --reload
+```
+
+Open http://localhost:8000/health/db. If it says `ok`, everything is connected.
+
+On Windows or Linux, install Python and PostgreSQL your usual way and create a
+database called `game`. If your database user has a password, the URL is
+`postgresql+psycopg://USERNAME:PASSWORD@localhost:5432/game`.
+
+### If something goes wrong
+
+| Problem | Fix |
+|---|---|
+| `No such file or directory: 'requirements.txt'` | Go to the `backend` folder first |
+| `No matching distribution found for fastapi` | Check `python --version`. If it's older than 3.10, delete `.venv` and repeat step 3 |
+| `Database unavailable` | Check that PostgreSQL is running, and the username and port in `.env` |
+| `database "game" does not exist` | Repeat the `createdb` command in step 2 |
+
+## Tests
+
+Run them with `pytest` from the `backend` folder.
 
 ## Where things go
 
