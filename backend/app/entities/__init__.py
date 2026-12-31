@@ -6,5 +6,6 @@ Otherwise Alembic won't see it when it generates a migration.
 """
 
 from app.entities.user import User
+from app.entities.task import Task, TaskStep
 
-__all__ = ["User"]
+__all__ = ["User", "Task", "TaskStep"]
